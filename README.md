@@ -1,20 +1,10 @@
-# OnlyBrains Cloud
+# onlybrains.cloud
 
-Separate product from the OnlyBrains marketing site and from dnaonly.
+The counter for an OnlyBrains API key and the MCP server that carries it.
 
-This repo is the public counter for a **Brain API key** and the **MCP server** that carries it.
-
-- The site issues a scoped key in the browser and writes an order. **No card is charged.** Stripe is not connected in this build.
-- A key minted here does **not** authenticate production until `ONLYBRAINS_API_URL` points at the live Brain API.
-- The MCP server will not invent a module, a proof card, or a memory. If the URL is unset, it says so.
+The site lets someone pick a scope, enter an email, and receive a key. Card checkout is not connected, so nothing is charged. The MCP server will not invent a module or a proof card if the API address is missing.
 
 ```bash
 npm install
 npm run dev
-```
-
-MCP, from this repo:
-
-```bash
-ONLYBRAINS_KEY=ob_read_… ONLYBRAINS_API_URL=https://your-brain-api.example node mcp/server.mjs
 ```

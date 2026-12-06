@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type Scope = "read" | "vault" | "operator";
 type View = "product" | "mcp" | "key";
@@ -47,64 +47,6 @@ function mint(scope: Scope) {
   const bytes = crypto.getRandomValues(new Uint8Array(18));
   const body = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
   return `ob_${scope}_${body}`;
-}
-
-function Field() {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    let frame = 0;
-    let alive = true;
-    const nodes = Array.from({ length: 42 }, (_, i) => ({
-      a: Math.random() * Math.PI * 2,
-      r: 0.15 + Math.random() * 0.75,
-      s: 0.15 + (i % 5) * 0.05,
-    }));
-    const draw = (t: number) => {
-      if (!alive) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      const pts = nodes.map((n) => ({
-        x: w * 0.72 + Math.cos(n.a + t * 0.00015 * n.s) * w * 0.28 * n.r,
-        y: h * 0.45 + Math.sin(n.a * 1.3 + t * 0.00012) * h * 0.38 * n.r,
-      }));
-      ctx.strokeStyle = "rgba(158,201,212,0.16)";
-      ctx.lineWidth = 1;
-      for (let i = 0; i < pts.length; i++) {
-        for (let j = i + 1; j < pts.length; j++) {
-          const dx = pts[i].x - pts[j].x;
-          const dy = pts[i].y - pts[j].y;
-          if (dx * dx + dy * dy < 140 * 140) {
-            ctx.beginPath();
-            ctx.moveTo(pts[i].x, pts[i].y);
-            ctx.lineTo(pts[j].x, pts[j].y);
-            ctx.stroke();
-          }
-        }
-      }
-      ctx.fillStyle = "rgba(244,244,242,0.75)";
-      pts.forEach((p) => {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 1.4, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      frame = requestAnimationFrame(draw);
-    };
-    frame = requestAnimationFrame(draw);
-    return () => {
-      alive = false;
-      cancelAnimationFrame(frame);
-    };
-  }, []);
-  return <canvas ref={ref} className="field" aria-hidden="true" />;
 }
 
 export function App() {
@@ -179,7 +121,7 @@ export function App() {
             MCP
           </button>
           <button type="button" data-on={view === "key"} onClick={() => setView("key")}>
-            Get a key
+            Buy a key
           </button>
         </nav>
       </header>
@@ -188,22 +130,20 @@ export function App() {
         {view === "product" ? (
           <>
             <section className="hero">
-              <Field />
               <div className="hero-copy">
-                <p className="kicker">Brain API · one key · three scopes</p>
-                <h1 style={{ marginTop: 14 }}>The key for a graph that can say no.</h1>
+                <p className="kicker">onlybrains.cloud</p>
+                <h1>Buy an API key. Connect it with MCP.</h1>
                 <p className="lede">
-                  OnlyBrains Cloud sells the API key and the MCP server that carries it. Point
-                  Claude, ChatGPT, or your own client at the curriculum graph. A claim without a
-                  real module is dropped. A timeout is unverified. Someone else’s memories are
-                  never read.
+                  One key for the Brain API. The MCP server in this repo carries that key into
+                  Claude, ChatGPT, or your own app. A claim that does not match a real module is
+                  dropped. If nothing matches, the answer says so.
                 </p>
                 <div className="row">
                   <button className="solid" type="button" onClick={() => setView("key")}>
-                    Purchase a key
+                    Buy a key
                   </button>
                   <button className="ghost" type="button" onClick={() => setView("mcp")}>
-                    MCP server
+                    MCP setup
                   </button>
                 </div>
               </div>
@@ -239,15 +179,15 @@ export function App() {
             </section>
 
             <section className="section">
-              <p className="kicker">Scopes</p>
-              <h2 style={{ margin: "12px 0 18px" }}>One key. You pick how much it can see.</h2>
+              <p className="kicker">What you are buying</p>
+              <h2>Three keys. Pick how much it can see.</h2>
               <div className="grid three">
                 {scopes.map((item) => (
                   <article className="card" key={item.id}>
                     <h3>{item.name}</h3>
                     <p>{item.copy}</p>
                     <button className="ghost" type="button" onClick={() => { setScope(item.id); setView("key"); }}>
-                      Get {item.name.toLowerCase()}
+                      Buy {item.name.toLowerCase()}
                     </button>
                   </article>
                 ))}
@@ -259,11 +199,11 @@ export function App() {
         {view === "mcp" ? (
           <section className="section">
             <p className="kicker">MCP</p>
-            <h2>A server that refuses to invent a source.</h2>
+            <h2>The server that carries the key.</h2>
             <p className="lede">
-              The server in this repo speaks MCP over stdio. It forwards to your Brain API with the
-              key. If the URL is not set, the tool says the graph was not queried. It does not fill
-              in a module to be helpful.
+              After you buy a key, paste it into the config below. The server talks to the Brain
+              API. If the API address is not set, it says the graph was not checked. It does not
+              invent a source.
             </p>
             <div className="grid" style={{ marginTop: 22 }}>
               <article className="card">
@@ -296,12 +236,12 @@ export function App() {
 
         {view === "key" ? (
           <section className="section">
-            <p className="kicker">Purchase</p>
-            <h2>Issue the key. Billing is not on yet.</h2>
+            <p className="kicker">Checkout</p>
+            <h2>Buy a scoped key.</h2>
             <p className="lede">
-              Pick a scope and an email. The key is minted in this browser and shown once this
-              session. No card is taken. When Stripe is connected, this same order is what gets
-              billed — not before.
+              Choose a scope and an email. The key is created in this browser and shown once.
+              Card checkout is not connected yet, so nothing is charged. When billing is on, this
+              is the same order.
             </p>
             <div className="grid split" style={{ marginTop: 22 }}>
               <form
@@ -333,9 +273,9 @@ export function App() {
                   />
                 </label>
                 <button className="solid" type="submit">
-                  Issue {scope} key
+                  Buy {scope} key
                 </button>
-                <p className="fine">Unbilled. Stored in this tab only. Refresh clears it.</p>
+                <p className="fine">No charge yet. Stored in this tab only.</p>
               </form>
               <article className="card">
                 {order ? (
@@ -375,7 +315,7 @@ export function App() {
         ) : null}
       </main>
       <footer className="wrap">
-        <p>OnlyBrains Cloud · the key, not the campus.</p>
+        <p>onlybrains.cloud · API keys and the MCP server.</p>
       </footer>
     </>
   );
